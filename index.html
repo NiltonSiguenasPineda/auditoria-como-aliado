@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Auditoría Informática como Aliado Defensivo</title>
+  
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #070b19;
+      --bg-card: rgba(16, 24, 48, 0.65);
+      --border-card: rgba(0, 242, 254, 0.15);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #00f2fe;
+      --secondary: #4facfe;
+      --accent: #39ff14;
+      --font-title: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --transition-speed: 0.4s;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1000px;
+    }
+
+    .bg-animation {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: 
+        radial-gradient(circle at 10% 20%, rgba(0, 242, 254, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(79, 172, 254, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 1) 0%, rgba(7, 11, 25, 1) 100%);
+    }
+
+    .deck-container {
+      position: relative;
+      width: 90vw;
+      height: 90vh;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #080d20;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity var(--transition-speed) ease-in-out, transform var(--transition-speed) cubic-bezier(0.25, 1, 0.5, 1), visibility var(--transition-speed);
+      transform: translateX(60px) scale(0.98);
+      padding: 60px 80px;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+    }
+
+    .slide.past {
+      transform: translateX(-60px) scale(0.98);
+      opacity: 0;
+    }
+
+    .slide-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Standard Header */
+    .slide-header-title {
+      font-family: var(--font-title);
+      font-size: 3rem;
+      font-weight: 800;
+      color: transparent;
+      background: linear-gradient(135deg, #ffffff 30%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      margin-bottom: 25px;
+      letter-spacing: -0.5px;
+      position: relative;
+      padding-bottom: 12px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .slide-header-title::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 120px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      box-shadow: 0 0 10px var(--primary);
+    }
+
+    .slide-content-area {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 80%;
+    }
+
+    /* Content Layout Configurations */
+    .content-grid-wrapper {
+      display: grid;
+      gap: 30px;
+      height: 100%;
+      align-content: center;
+    }
+
+    .layout-single {
+      grid-template-columns: 1fr;
+    }
+
+    .layout-double {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .layout-triple {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    /* Card styling */
+    .content-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 35px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 150px;
+    }
+
+    .content-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      opacity: 0.7;
+    }
+
+    .content-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 242, 254, 0.4);
+      box-shadow: 0 15px 35px rgba(0, 242, 254, 0.12);
+    }
+
+    .plain-card::before {
+      background: linear-gradient(90deg, var(--secondary), #a855f7);
+    }
+
+    .card-heading {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 20px;
+      border-left: 4px solid var(--primary);
+      padding-left: 12px;
+    }
+
+    .card-text {
+      font-size: 1.35rem;
+      line-height: 1.6;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .card-text:last-child {
+      margin-bottom: 0;
+    }
+
+    .bullet-point {
+      position: relative;
+      padding-left: 25px;
+    }
+
+    .bullet-point::before {
+      content: "◆";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-size: 14px;
+      top: 4px;
+      text-shadow: 0 0 8px var(--primary);
+    }
+
+    /* Cover Slide */
+    .cover-slide {
+      background: radial-gradient(circle at center, rgba(16, 24, 48, 0.9) 0%, rgba(8, 12, 28, 1) 100%);
+    }
+
+    .cover-slide .slide-inner {
+      justify-content: space-around;
+      align-items: center;
+      text-align: center;
+    }
+
+    .main-title {
+      font-family: var(--font-title);
+      font-size: 4rem;
+      font-weight: 800;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #fff 40%, var(--primary) 70%, var(--secondary) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 60px rgba(0, 242, 254, 0.15);
+      margin-bottom: 25px;
+    }
+
+    .subtitle {
+      font-size: 1.6rem;
+      color: var(--text-muted);
+      max-width: 1100px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    .cover-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .team-badge {
+      background: rgba(0, 242, 254, 0.08);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 8px 25px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+    }
+
+    .university {
+      font-family: var(--font-title);
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: #fff;
+    }
+
+    .authors-grid {
+      display: flex;
+      gap: 60px;
+      margin-top: 15px;
+    }
+
+    .author-col {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* Divider Slide */
+    .divider-slide {
+      background: linear-gradient(135deg, #090e24 0%, #050816 100%);
+    }
+
+    .divider-slide .slide-inner {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .divider-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+      max-width: 1200px;
+    }
+
+    .part-number {
+      font-family: var(--font-title);
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      text-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+    }
+
+    .part-title {
+      font-family: var(--font-title);
+      font-size: 4.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 40%, var(--secondary) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .part-desc {
+      font-size: 1.6rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Ending Slide */
+    .ending-slide {
+      background: radial-gradient(circle at center, rgba(16, 24, 48, 0.9) 0%, rgba(8, 12, 28, 1) 100%);
+    }
+
+    .ending-slide .slide-inner {
+      justify-content: center;
+      align-items: center;
+    }
+
+    .ending-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+      position: relative;
+    }
+
+    .glowing-orb {
+      width: 180px;
+      height: 180px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 50%;
+      filter: blur(50px);
+      position: absolute;
+      z-index: -1;
+      opacity: 0.6;
+      animation: pulse 4s infinite alternate;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 0.4; }
+      100% { transform: scale(1.3); opacity: 0.7; }
+    }
+
+    .ending-title {
+      font-family: var(--font-title);
+      font-size: 6rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 0 30px rgba(0, 242, 254, 0.3);
+    }
+
+    .ending-text {
+      font-size: 1.8rem;
+      color: var(--text-muted);
+      max-width: 800px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    /* Progress bar */
+    .progress-bar-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      z-index: 100;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      box-shadow: 0 0 10px var(--primary);
+      transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* Control overlays */
+    .controls-overlay {
+      position: absolute;
+      bottom: 25px;
+      right: 30px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: rgba(10, 15, 30, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 10px 20px;
+      border-radius: 12px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      user-select: none;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+    .fullscreen-btn {
+      background: rgba(0, 242, 254, 0.12);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .fullscreen-btn:hover {
+      background: var(--primary);
+      color: #000;
+      box-shadow: 0 0 15px var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-animation"></div>
+
+  <div class="progress-bar-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="deck-container" id="deckContainer">
+  <div class="slide cover-slide" data-slide-index="1">
+    <div class="slide-inner">
+      <div class="cover-header">
+        <span class="team-badge">DESARROLLADO POR: EQUIPO 4</span>
+      </div>
+      <div class="cover-body">
+        <h1 class="main-title">La auditoría informática como un aliado en la prevención de ataques</h1>
+        <p class="subtitle">Estrategias de prevención de ataques y construcción de resiliencia según el Análisis y Contraste de Video.docx</p>
+      </div>
+      <div class="cover-footer">
+        <p class="university">UNIVERSIDAD NACIONAL JOSÉ FAUSTINO SÁNCHEZ CARRIÓN</p>
+        <div class="authors-grid">
+          <div class="author-col">Viza Trujillo Adrian<br>Sigueñas Pineda Nilton<br>Izquierdo Sanchez Jean Paul</div>
+          <div class="author-col">Bravo Granados Michael Alexander<br>Yauyo Mateo Alexis Yojang</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide divider-slide" data-slide-index="2">
+    <div class="slide-inner">
+      <div class="divider-body">
+        <span class="part-number">Parte 1</span>
+        <h1 class="part-title">Fundamentos y Conceptualización</h1>
+        <p class="part-desc">Estableciendo el marco científico y operacional de la auditoría de TI como barrera inicial de defensa preventiva.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="3">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">EL ROL DE LA AUDITORÍA DE SISTEMAS</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-single">
+          <div class="content-card plain-card">
+            <p class="card-text bullet-point">Proceso Sistemático e Independiente</p>
+            <p class="card-text">La auditoría de TI constituye un examen metodológico y estructurado que evalúa la confiabilidad y seguridad de la infraestructura corporativa.</p>
+            <p class="card-text bullet-point">Salvaguarda física: Protección de hardware e infraestructura crítica.</p>
+            <p class="card-text bullet-point">Integridad de datos: Validación de la exactitud e inalterabilidad de la información.</p>
+            <p class="card-text bullet-point">Alineación al negocio: Coherencia de TI con los objetivos del</p>
+            <p class="card-text bullet-point">negocio.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="4">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">EVALUACIÓN CUANTITATIVA DEL RIESGO</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-triple">
+          <div class="content-card plain-card">
+            <p class="card-text bullet-point">Donde P es probabilidad de amenaza e I es impacto financiero.</p>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">Predicción y Modelado Numérico</h3>
+            <p class="card-text">El cálculo científico del riesgo permite mapear la exposición antes de que se despliegue cualquier contramedida operativa.</p>
+            <p class="card-text">Esto posibilita justificar presupuestos defensivos ante la alta gerencia mediante estimaciones de pérdidas esperadas (ALE - Annualized Loss Expectancy) cuantificadas formalmente.</p>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">Fórmula del Riesgo Inherente</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="5">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">ÍNDICE DE MADUREZ DEL CONTROL</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-single">
+          <div class="content-card plain-card">
+            <p class="card-text bullet-point">Ponderación científica de la efectividad de los controles desplegados en relación con marcos como ISO 27001:</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="6">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">ALINEACIÓN ESTRATÉGICA Y COBIT 2019</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-triple">
+          <div class="content-card plain-card">
+            <p class="card-text bullet-point">Vinculando TI con los Objetivos Corporativos</p>
+            <p class="card-text">La auditoría moderna no se limita a verificar aspectos de seguridad técnica aislados. Evalúa rigurosamente cómo el gobierno de TI se alinea con la generación de valor corporativo global.</p>
+            <p class="card-text bullet-point">Utilizando marcos internacionales como COBIT 2019, el auditor</p>
+            <p class="card-text">analiza la cascada de metas empresariales y funcionales de TI, garantizando que cada control implementado mitigue un riesgo real que pueda bloquear la estrategia del negocio.</p>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">Beneficios de la Gobernanza</h3>
+            <p class="card-text bullet-point">Optimización del uso de recursos tecnológicos.</p>
+            <p class="card-text bullet-point">Tratamiento transparente de riesgos corporativos.</p>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">Alineamiento formal con exigencias regulatorias.</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide divider-slide" data-slide-index="7">
+    <div class="slide-inner">
+      <div class="divider-body">
+        <span class="part-number">Parte 2</span>
+        <h1 class="part-title">Evolución del Rol del Auditor</h1>
+        <p class="part-desc">Transición de un enfoque punitivo de inspección hacia una figura de asesoría proactiva y ética de alto valor.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="8">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">CAMBIO DE PARADIGMA ESTRATÉGICO</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-single">
+          <div class="content-card plain-card">
+            <p class="card-text bullet-point">El Fin de la "Auditoría Policial"</p>
+            <p class="card-text">La perspectiva antigua generaba bloqueos operativos, rechazo y ocultación de brechas de vulnerabilidad críticas por miedo a represalias.</p>
+            <p class="card-text">El Socio Consultivo: El auditor moderno trabaja en sinergia con el departamento de TI. Recomienda mejoras técnicas de manera colaborativa, evaluando costes, viabilidad de implantación y optimización real de procesos organizativos.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="9">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">ÉTICA E INDEPENDENCIA PROFESIONAL</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-single">
+          <div class="content-card plain-card">
+            <p class="card-text bullet-point">Objetividad</p>
+            <p class="card-text bullet-point">Análisis imparcial libre de sesgos políticos internos en la compañía.</p>
+            <p class="card-text bullet-point">Integridad</p>
+            <p class="card-text bullet-point">Comportamiento intachable para erigir la confianza del Directorio.</p>
+            <p class="card-text bullet-point">Marcos Globales</p>
+            <p class="card-text bullet-point">Adhesión absoluta al Código de Conducta de ISACA y el IIA.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="10">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">VALOR AGREGADO EN EL MUNDO REAL</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-single">
+          <div class="content-card plain-card">
+            <p class="card-text bullet-point">Más allá de la Lista de Verifficación</p>
+            <p class="card-text">La ciberdefensa no se garantiza únicamente firmando reportes de cumplimiento estático. La auditoría ejecutada por expertos añade valor transformador:</p>
+            <p class="card-text bullet-point">Identifica debilidades antes que los atacantes las exploten.</p>
+            <p class="card-text bullet-point">Optimiza la asignación del capital tecnológico corporativo.</p>
+            <p class="card-text bullet-point">Soporta decisiones estratégicas complejas sobre tecnologías cloud.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="11">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">EL AUDITOR COMO FACILITADOR DE CAMBIO</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-single">
+          <div class="content-card plain-card">
+            <p class="card-text bullet-point">Transformando la Cultura Organizacional</p>
+            <p class="card-text bullet-point">Un hallazgo de auditoría no es una recriminación personal; es una oportunidad crítica de mejora y blindaje operacional.</p>
+            <p class="card-text">Al integrar mesas de trabajo con los desarrolladores, administradores de bases de datos y seguridad, el auditor actúa como un catalizador ético que ayuda a diseñar y estructurar planes de concienciación y remediación viables, mitigando la resistencia al cambio habitual en los departamentos técnicos.</p>
+            <p class="card-text bullet-point">Enfoque Constructivo</p>
+            <p class="card-text">La auditoría moderna impulsa ciclos de retroalimentación ágil. Se documenta la causa raíz del error, no solo el síntoma, fomentando una cultura corporativa no punitiva de aprendizaje tecnológico continuo.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide divider-slide" data-slide-index="12">
+    <div class="slide-inner">
+      <div class="divider-body">
+        <span class="part-number">Parte 3</span>
+        <h1 class="part-title">Taxonomía y Tipologías de TI</h1>
+        <p class="part-desc">Desglose y clasificación técnica de las áreas operacionales evaluadas dentro de un ecosistema moderno.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="13">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">AUDITORÍA DE REDES Y FÍSICA</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-single">
+          <div class="content-card plain-card">
+            <p class="card-text bullet-point">Capa Redes: Segmentación lógica VLAN, protocolos de cifrado y perímetros Zero Trust.</p>
+            <p class="card-text bullet-point">Capa Física: Climatización, extinción por gas FM-200 y redundancias eléctricas UPS.</p>
+            <p class="card-text bullet-point">Lógica y Acceso: Gestión de cortafuegos de nueva generación y defensa perimetral robusta.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="14">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">SOFTWARE, NUBE Y DEVSECOPS</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-double">
+          <div class="content-card">
+            <h3 class="card-heading">Cerrando la Brecha del Ciclo de Vida</h3>
+            <p class="card-text">Auditar el desarrollo significa validar que la seguridad esté integrada en el pipeline desde el inicio (Shift-Left Security).</p>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">Infraestructura en la Nube</h3>
+            <p class="card-text">Se enfoca en evaluar modelos de responsabilidad compartida, controles de identidades (IAM), APIs seguras y cifrado automatizado (BYOK - Bring Your Own Key) en nubes como AWS o Azure.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="15">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">RENDIMIENTO, CALIDAD E ISO 9000</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-double">
+          <div class="content-card">
+            <h3 class="card-heading">Retorno del Valor Tecnológico (ROI)</h3>
+            <p class="card-text">Evaluación de la eficiencia de explotación del sistema. Asegura que la inversión en tecnología optimice directamente la cadena de valor operativa del negocio.</p>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">Alineamiento a Calidad ISO 9001</h3>
+            <p class="card-text">Comprobación de que el soporte técnico y el desarrollo sigan procedimientos de control de calidad documentados y ciclos de mejora continua estructurados (PDCA).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="16">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">SISTEMAS LEGACY Y DEUDA TÉCNICA</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-double">
+          <div class="content-card">
+            <h3 class="card-heading">El Gran Reto de la Obsolescencia</h3>
+            <p class="card-text bullet-point">Los sistemas informáticos antiguos representan uno de los vectores preferidos por los ciberatacantes globales.</p>
+            <p class="card-text">La auditoría de sistemas evalúa rigurosamente el nivel de deuda técnica. Identifica sistemas operativos fuera de soporte (como Windows Server obsoletos), firmware sin parches críticos aplicados e integraciones inseguras que exponen innecesariamente la red corporativa al exterior.</p>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">Riesgos Identificados</h3>
+            <p class="card-text bullet-point">Falta de parches de seguridad oficiales.</p>
+            <p class="card-text bullet-point">Incompatibilidad con estándares de cifrado modernos.</p>
+            <p class="card-text bullet-point">Altos costes de soporte especializado.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide divider-slide" data-slide-index="17">
+    <div class="slide-inner">
+      <div class="divider-body">
+        <span class="part-number">Parte 4</span>
+        <h1 class="part-title">Gobernanza y Casos de Estudio</h1>
+        <p class="part-desc">El costo de la negligencia, la importancia del gobierno corporativo y metodologías robustas de resiliencia.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="18">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">DICOTOMÍA DE LA AUDITORÍA</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-double">
+          <div class="content-card">
+            <h3 class="card-heading">Auditoría Interna</h3>
+            <p class="card-text">Mecanismo de autocorrección organizacional: Actividad de aseguramiento continua ejecutada por el propio personal de la empresa.</p>
+            <p class="card-text bullet-point">Informes dirigidos estrictamente a los comités directivos de la alta gerencia.</p>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">Auditoría Externa</h3>
+            <p class="card-text">Garantía de transparencia independiente: Evaluación profunda realizada por firmas consultoras independientes a la entidad.</p>
+            <p class="card-text bullet-point">Emisión de opiniones técnicas certificadas de carácter público frente a terceros y reguladores del sector.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="19">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">EL COSTO DE LA NEGLIGENCIA</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-double">
+          <div class="content-card plain-card">
+            <p class="card-text">Análisis de un incidente real donde una institución ignoró advertencias formales de la auditoría de TI durante dos años consecutivos.</p>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">Catástrofe de Ransomware:</h3>
+            <p class="card-text">Un secuestro de datos total paralizó las operaciones. No se disponía de copias de seguridad aisladas para la recuperación operativa.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="20">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">RESILIENCIA Y GOBIERNO CORPORATIVO</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-single">
+          <div class="content-card plain-card">
+            <p class="card-text">La implementación de marcos normativos formales como ISO 22301 (Plan de Continuidad) es indispensable para mitigar el impacto antes, durante y después del estallido del ataque corporativo.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="21">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">GOBERNANZA A NIVEL DE DIRECTORIO</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-double">
+          <div class="content-card">
+            <h3 class="card-heading">Escalamiento de Riesgos Críticos</h3>
+            <p class="card-text">Las recomendaciones de auditoría que son ignoradas exponen a la empresa a responsabilidades legales y financieras extremas.</p>
+            <p class="card-text">Las grandes corporaciones utilizan herramientas de GRC (Gobernanza, Riesgo y Cumplimiento) para enlazar de manera vinculante la aceptación del riesgo residual a los altos directivos ejecutivos, impidiendo que omitan alertas bajo consideraciones meramente económicas.</p>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">Cumplimiento Exigido</h3>
+            <p class="card-text">Bajo normativas estrictas como la Ley Sarbanes-Oxley (SOX), la directiva asume de forma penal la responsabilidad sobre fallos catastróficos si existían advertencias previas ignoradas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide divider-slide" data-slide-index="22">
+    <div class="slide-inner">
+      <div class="divider-body">
+        <span class="part-number">Parte 5</span>
+        <h1 class="part-title">Evaluación Técnica Avanzada</h1>
+        <p class="part-desc">Pruebas de intrusión, seguridad de credenciales y la integración de arquitecturas defensivas activas.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="23">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">SIMULACIÓN DE ATAQUES (NIST SP 800-115)</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-single">
+          <div class="content-card plain-card">
+            <p class="card-text bullet-point">Evaluación Práctica Estructurada</p>
+            <p class="card-text">Las simulaciones técnicas ofensivas permiten testear la efectividad real de las barreras perimetrales sin afectar la disponibilidad operativa.</p>
+            <p class="card-text bullet-point">OSSTMM: Manual metodológico estándar abierto para testeo de canales.</p>
+            <p class="card-text bullet-point">Kali Linux: Entorno especializado cargado de herramientas ofensivas.</p>
+            <p class="card-text bullet-point">Metasploit / Burp Suite: Utilizadas para la emulación y análisis dinámico de exploits.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="24">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">SEGURIDAD DE CREDENCIALES</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-triple">
+          <div class="content-card plain-card">
+            <p class="card-text bullet-point">Robustez de Claves</p>
+            <p class="card-text bullet-point">Validar el uso de longitud extendida, complejidad y protección ante fuerza bruta.</p>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">Dilema de Privacidad</h3>
+            <p class="card-text bullet-point">El auditor no debe extraer contraseñas reales; evalúa la configuración centralizada.</p>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">Soluciones MFA</h3>
+            <p class="card-text bullet-point">Migrar a tecnologías de autenticación multifactor y arquitecturas Passwordless.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="25">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">SISTEMAS IDS/IPS Y CORRELACIÓN SIEM</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-single">
+          <div class="content-card">
+            <h3 class="card-heading">Monitoreo en Tiempo Real</h3>
+            <p class="card-text">Las redes corporativas deben ser vigiladas activamente  empleando motores analíticos de detección heurística como Snort o Suricata.</p>
+            <p class="card-text">Fatiga de Alertas: Para evitar que falsos positivos inunden al personal defensivo (SOC), el auditor comprueba la integración de bitácoras en consolas de gestión unificada conocidas como SIEM.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="26">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">AUTOMATIZACIÓN SOAR Y DEFENSA ACTIVA</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-double">
+          <div class="content-card">
+            <h3 class="card-heading">Orquestando Respuestas Instantáneas</h3>
+            <p class="card-text bullet-point">La velocidad de un ataque informático contemporáneo supera la capacidad humana de reacción manual.</p>
+            <p class="card-text">El auditor de TI evalúa la madurez de los playbooks en sistemas SOAR (Security Orchestration, Automation, and Response). Estos sistemas permiten que al detectarse una intrusión masiva por el SIEM, se aíslen automáticamente las máquinas afectadas, cortando la expansión del malware en segundos.</p>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">Beneficios de SOAR</h3>
+            <p class="card-text bullet-point">Remediación automatizada de amenazas.</p>
+            <p class="card-text bullet-point">Reducción del tiempo medio de respuesta (MTTR).</p>
+            <p class="card-text bullet-point">Optimización operativa para analistas del SOC.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide content-slide" data-slide-index="27">
+    <div class="slide-inner">
+      <h2 class="slide-header-title">Conclusiones Fundamentales</h2>
+      <div class="slide-content-area">
+        <div class="content-grid-wrapper layout-triple">
+          <div class="content-card">
+            <h3 class="card-heading">Resiliencia Corporativa Asegurada</h3>
+            <p class="card-text bullet-point">La auditoría de tecnologías de la información es el pilar central de</p>
+            <p class="card-text bullet-point">un gobierno técnico ético, maduro y sostenible.</p>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">Transición hacia el rol de un asesor consultivo ético.</h3>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">Gobernanza apoyada formalmente en COBIT, ITIL e ISO.</h3>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">La defensa moderna exige **Automatización perimetral**.</h3>
+            <p class="card-text bullet-point">Resiliencia es una inversión directa, no un costo operativo.</p>
+          </div>
+          <div class="content-card">
+            <h3 class="card-heading">UNJFSC - ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide ending-slide" data-slide-index="28">
+    <div class="slide-inner">
+      <div class="ending-body">
+        <div class="glowing-orb"></div>
+        <h1 class="ending-title">¡Muchas Gracias!</h1>
+        <p class="ending-text">Por su valiosa atención e interés en este estudio de auditoría de TI preventivo</p>
+      </div>
+    </div>
+  </div>
+
+  </div>
+
+  <div class="controls-overlay">
+    <button class="nav-btn" id="prevBtn" aria-label="Anterior">←</button>
+    <button class="nav-btn" id="nextBtn" aria-label="Siguiente">→</button>
+    <button class="fullscreen-btn" id="fullscreenBtn">PANTALLA COMPLETA</button>
+  </div>
+
+  <script>
+    const deck = document.getElementById('deckContainer');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressBar = document.getElementById('progressBar');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    let currentIdx = 0;
+
+    function updateSlides() {
+      slides.forEach((slide, idx) => {
+        slide.classList.remove('active', 'past');
+        if (idx === currentIdx) {
+          slide.classList.add('active');
+        } else if (idx < currentIdx) {
+          slide.classList.add('past');
+        }
+      });
+
+      const progressPercent = ((currentIdx) / (slides.length - 1)) * 100;
+      progressBar.style.width = `${progressPercent}%`;
+
+      prevBtn.disabled = currentIdx === 0;
+      nextBtn.disabled = currentIdx === slides.length - 1;
+    }
+
+    function navigateNext() {
+      if (currentIdx < slides.length - 1) {
+        currentIdx++;
+        updateSlides();
+      }
+    }
+
+    function navigatePrev() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        updateSlides();
+      }
+    }
+
+    nextBtn.addEventListener('click', navigateNext);
+    prevBtn.addEventListener('click', navigatePrev);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+        navigateNext();
+      } else if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
+        navigatePrev();
+      }
+    });
+
+    deck.addEventListener('click', (e) => {
+      if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A' && !e.target.closest('.controls-overlay')) {
+        navigateNext();
+      }
+    });
+
+    document.addEventListener('dblclick', toggleFullscreen);
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().then(() => {
+          fullscreenBtn.textContent = 'SALIR';
+        }).catch(err => {
+          console.error(`Error: ${err.message}`);
+        });
+      } else {
+        document.exitFullscreen().then(() => {
+          fullscreenBtn.textContent = 'PANTALLA COMPLETA';
+        });
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) {
+        fullscreenBtn.textContent = 'PANTALLA COMPLETA';
+      }
+    });
+
+    // Mobile gestures
+    let touchStartX = 0;
+    let touchEndX = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    });
+    document.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      if (touchStartX - touchEndX > 50) navigateNext();
+      if (touchEndX - touchStartX > 50) navigatePrev();
+    });
+
+    updateSlides();
+  </script>
+</body>
+</html>
